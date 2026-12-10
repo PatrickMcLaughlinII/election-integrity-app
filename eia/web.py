@@ -22,7 +22,7 @@ from flask import (Flask, Response, abort, flash, g, jsonify, redirect, render_t
                    session, url_for)
 from werkzeug.exceptions import HTTPException
 
-from . import __version__, DISCLAIMER, auth, jarvis
+from . import __version__, DISCLAIMER, auth, clipboard, jarvis
 from .audit import run_all_audits
 from .config import AppConfig
 from .db import connect, init_db
@@ -436,6 +436,11 @@ def create_app(cfg: AppConfig | None = None) -> Flask:
                                 cfg.owner_password_file.name, exc.__class__.__name__)
                     message += (f" Note: {cfg.owner_password_file.name} could not be updated, so it still shows the "
                                 "old password.")
+            if cfg.copy_password_to_clipboard and request.remote_addr in ("127.0.0.1", "::1"):
+                if clipboard.copy_text(new):
+                    message += " The new password is also on your clipboard (paste it with Ctrl+V)."
+                else:
+                    message += " It could not be copied to the clipboard automatically."
             flash(message, "success")
             return redirect(url_for("change_password"))
         return render_template("change_password.html", error=error,

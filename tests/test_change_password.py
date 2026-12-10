@@ -114,3 +114,39 @@ def test_passwords_are_never_logged(app, caplog):
         _post(client, "wrong", "another-new-pw", "another-new-pw", token_from(client, "/account/password"))
     for secret in (OWNER_PW, NEW_OWNER_PW, "another-new-pw"):
         assert secret not in caplog.text
+
+
+def test_new_password_is_copied_to_clipboard_when_enabled(app, monkeypatch):
+    from eia import clipboard
+    copied = []
+    monkeypatch.setattr(clipboard, "copy_text", lambda text: copied.append(text) or True)
+    object.__setattr__(app.config["EIA"], "copy_password_to_clipboard", True)   # frozen dataclass
+    client = app.test_client()
+    login(client, "owner", OWNER_PW)
+    token = token_from(client, "/account/password")
+    r = _post(client, OWNER_PW, NEW_OWNER_PW, NEW_OWNER_PW, token)
+    assert r.status_code == 302
+    assert copied == [NEW_OWNER_PW]
+    page = client.get("/account/password").data
+    assert b"on your clipboard" in page and NEW_OWNER_PW.encode() not in page
+
+
+def test_clipboard_is_off_by_default_in_tests_and_failure_is_reported(app, monkeypatch):
+    from eia import clipboard
+    copied = []
+    monkeypatch.setattr(clipboard, "copy_text", lambda text: copied.append(text) or False)
+    client = app.test_client()
+    login(client, "owner", OWNER_PW)
+    token = token_from(client, "/account/password")
+    _post(client, OWNER_PW, NEW_OWNER_PW, NEW_OWNER_PW, token)
+    assert copied == []                                   # disabled in the test config
+    object.__setattr__(app.config["EIA"], "copy_password_to_clipboard", True)   # frozen dataclass
+    token = token_from(client, "/account/password")
+    _post(client, NEW_OWNER_PW, "another-new-pw-1", "another-new-pw-1", token)
+    assert b"could not be copied" in client.get("/account/password").data
+
+
+def test_copy_text_never_raises_off_windows(monkeypatch):
+    from eia import clipboard
+    monkeypatch.setattr(clipboard.sys, "platform", "linux")
+    assert clipboard.copy_text("x") is False

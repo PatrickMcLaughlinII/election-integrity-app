@@ -21,7 +21,8 @@ def cfg(tmp_path, monkeypatch) -> AppConfig:
     monkeypatch.setenv("EIA_SECRET_KEY", "test-secret")
     return AppConfig(db_path=tmp_path / "data" / "eia.sqlite3", checklists_path=BASE_DIR / "config" / "checklists.json",
                      backup_dir=tmp_path / "backups", log_dir=tmp_path / "logs",
-                     owner_password_file=tmp_path / "owner-password.txt", settings=Settings())
+                     owner_password_file=tmp_path / "owner-password.txt", copy_password_to_clipboard=False,
+                     settings=Settings())
 
 
 @pytest.fixture()

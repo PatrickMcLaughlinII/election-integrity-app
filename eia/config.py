@@ -84,6 +84,7 @@ class AppConfig:
     log_dir: Path = BASE_DIR / "logs"
     #: where the owner's login is mirrored (git-ignored). Rewritten when the owner changes their password.
     owner_password_file: Path = BASE_DIR / "owner-password.txt"
+    copy_password_to_clipboard: bool = True   # Change password copies the new one to the local Windows clipboard
     settings: Settings = field(default_factory=Settings)
 
     @classmethod
@@ -102,5 +103,6 @@ class AppConfig:
             backup_dir=Path(os.environ.get("EIA_BACKUP_DIR", BASE_DIR / "backups")),
             log_dir=Path(os.environ.get("EIA_LOG_DIR", BASE_DIR / "logs")),
             owner_password_file=Path(os.environ.get("EIA_OWNER_PASSWORD_FILE", BASE_DIR / "owner-password.txt")),
+            copy_password_to_clipboard=os.environ.get("EIA_COPY_PASSWORD_TO_CLIPBOARD", "1").lower() not in ("0", "false", "no"),
             settings=settings,
         )
