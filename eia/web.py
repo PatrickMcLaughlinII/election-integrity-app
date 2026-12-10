@@ -110,6 +110,20 @@ def create_app(cfg: AppConfig | None = None) -> Flask:
             g.user = db().execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone() if uid else None
         return g.user
 
+    def reset_session_keeping_csrf() -> None:
+        """Drop the login identity from the session but KEEP the CSRF token.
+
+        Why: session.clear() used to throw the CSRF token away. A second tab (or the
+        back button) still showing the login page then held a form with the OLD token,
+        and submitting it failed with "Your form expired" (HTTP 400). The CSRF token is
+        bound to this browser, not to who is logged in, so keeping it is safe; the user
+        id is still removed, so logging out really logs out.
+        """
+        csrf = session.get("csrf")
+        session.clear()
+        if csrf:
+            session["csrf"] = csrf
+
     def csrf_token() -> str:
         if "csrf" not in session:
             session["csrf"] = secrets.token_hex(16)
@@ -153,7 +167,17 @@ def create_app(cfg: AppConfig | None = None) -> Flask:
             return None
         if request.method == "POST":
             sent = request.form.get("csrf_token", "")
-            if not sent or not secrets.compare_digest(sent, session.get("csrf", "")):
+            expected = session.get("csrf", "")
+            if not sent or not expected or not secrets.compare_digest(sent, expected):
+                # Log WHY (never the token values themselves) so this is diagnosable from logs/eia.log.
+                if not sent:
+                    reason = "the form did not contain a CSRF token"
+                elif not expected:
+                    reason = "the browser sent no session cookie (or the session has no CSRF token)"
+                else:
+                    reason = "the form's CSRF token does not match the one in the browser's session cookie"
+                log.warning("CSRF check rejected POST %s: %s (logged-in user id: %s)", request.path, reason,
+                            session.get("uid", "none"))
                 abort(400, description="Your form expired. Go back, reload the page and try again.")
         if request.endpoint != "login" and current_user() is None:
             return redirect(url_for("login", next=request.path if request.method == "GET" else None))
@@ -222,7 +246,7 @@ def create_app(cfg: AppConfig | None = None) -> Flask:
                 log.warning("Failed login for %r", username[:40])
                 return render_template("login.html", error="Wrong username or password."), 401
             app.extensions["login_failures"].pop(key, None)
-            session.clear()
+            reset_session_keeping_csrf()
             session["uid"] = row["id"]
             log.info("Login: %s (%s)", row["username"], row["role"])
             nxt = request.args.get("next", "")
@@ -231,7 +255,7 @@ def create_app(cfg: AppConfig | None = None) -> Flask:
 
     @app.post("/logout")
     def logout():
-        session.clear()
+        reset_session_keeping_csrf()
         return redirect(url_for("login"))
 
     # ---------------------------------------------------------------- dashboard
