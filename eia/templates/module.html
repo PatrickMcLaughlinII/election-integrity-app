@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<h1>{{ title }}</h1>
+<p class="muted">{{ blurb }}</p>
+<form method="get" class="filters">
+  <label>Severity <select name="severity"><option value="">All</option>
+    {% for s in SEVERITIES %}<option value="{{ s }}" {{ 'selected' if s == severity }}>{{ s }}</option>{% endfor %}</select></label>
+  <button type="submit" class="btn">Filter</button>
+  <a class="btn" href="{{ url_for('flags_csv', module=key, severity=severity) }}">Download CSV</a>
+</form>
+<section class="card"><h2>Flags ({{ rows|length }})</h2>{% include "_flags_table.html" %}</section>
+{% include "modules/" + key + ".html" %}
+{% if is_owner and uploads %}
+<section class="card"><h2>Import CSV files</h2>
+  <p class="muted">Importing replaces the previous data of that type. Real voter data may be restricted by state law - handle it securely.</p>
+  {% for kind, label in uploads %}
+  <form method="post" action="{{ url_for('upload', kind=kind) }}" enctype="multipart/form-data" class="upload">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>{{ label }} (.csv) <input type="file" name="file" accept=".csv,text/csv" required></label>
+    <button type="submit" class="btn">Import</button>
+  </form>
+  {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

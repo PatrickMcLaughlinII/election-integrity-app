@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Flags{% endblock %}
+{% block content %}
+<h1>All flags</h1>
+<form method="get" class="filters">
+  <label>Module
+    <select name="module"><option value="">All</option>
+      {% for k, t in MODULES.items() %}<option value="{{ k }}" {{ 'selected' if k == module }}>{{ t }}</option>{% endfor %}
+    </select></label>
+  <label>Severity
+    <select name="severity"><option value="">All</option>
+      {% for s in SEVERITIES %}<option value="{{ s }}" {{ 'selected' if s == severity }}>{{ s }}</option>{% endfor %}
+    </select></label>
+  <label>Search <input type="search" name="q" value="{{ q }}" maxlength="100"></label>
+  <button type="submit" class="btn btn-primary">Filter</button>
+  <a class="btn" href="{{ url_for('flags_csv', module=module, severity=severity, q=q) }}">Download CSV ({{ rows|length }})</a>
+</form>
+<section class="card">{% include "_flags_table.html" %}</section>
+{% endblock %}

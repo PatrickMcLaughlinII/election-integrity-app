@@ -1,0 +1,25 @@
+{% if is_owner %}
+<section class="card"><h2>Record a completed item</h2>
+{% if extra.precincts %}
+<form method="post" action="{{ url_for('checklist_add') }}" class="formgrid">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Precinct <select name="precinct_id" required>{% for p in extra.precincts %}<option value="{{ p.precinct_id }}">{{ p.precinct_id }} {{ p.name }}</option>{% endfor %}</select></label>
+  <label>Checklist item <select name="item_id" required>
+    {% for cl in extra.lists %}<optgroup label="{{ cl.title }}">{% for i in cl['items'] %}<option value="{{ i.id }}">{{ i.id }} - {{ i.text }} (due {{ i.due }})</option>{% endfor %}</optgroup>{% endfor %}
+  </select></label>
+  <label>Worker name <input name="worker_name" required maxlength="200"></label>
+  <label>Completed at <input type="datetime-local" name="completed_at" required></label>
+  <label class="wide">Notes <input name="notes" maxlength="1000"></label>
+  <button type="submit" class="btn btn-primary">Save</button>
+</form>
+{% else %}<p class="muted">Import a precinct list first (CSV with a precinct_id column) using the form below.</p>{% endif %}
+</section>
+{% endif %}
+<section class="card"><h2>Progress</h2>
+{% if extra.precincts %}
+<table class="grid"><thead><tr><th>Precinct</th>{% for cl in extra.lists %}<th>{{ cl.title }} (items done / total)</th>{% endfor %}</tr></thead><tbody>
+{% for p in extra.precincts %}<tr><td>{{ p.precinct_id }}</td>
+{% for cl in extra.lists %}{% set done = extra.progress | selectattr('precinct_id', 'equalto', p.precinct_id) | selectattr('checklist_id', 'equalto', cl.id) | map(attribute='n') | first | default(0) %}
+<td>{{ done }} / {{ cl['items']|length }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table>{% else %}<p class="muted">No precincts yet.</p>{% endif %}
+<p class="muted">Edit <code>config/checklists.json</code> to change the checklists.</p></section>

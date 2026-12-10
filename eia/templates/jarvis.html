@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Jarvis{% endblock %}
+{% block content %}
+<h1>Jarvis <span class="muted">status assistant (owner only)</span></h1>
+{% if not enabled %}
+<div class="notice notice-warning"><strong>Jarvis is disabled</strong> because monitoring is OFF. It is not logging events, raising alerts or answering questions. The log below is read-only history.</div>
+{% else %}
+<section class="card">
+  <h2>Where things stand</h2>
+  <p class="lead">{{ summary }}</p>
+  <p class="muted">Offline mode: answers come from fixed rules over your stored flags. Optional AI wording is
+    <strong>{{ 'ON (aggregate counts only)' if llm_on else 'OFF' }}</strong>.</p>
+</section>
+<section class="card">
+  <h2>Ask Jarvis</h2>
+  <form method="post" class="ask">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input name="question" value="{{ question }}" maxlength="300" placeholder="what's wrong in precinct 12?   |   summary of today   |   anything critical?" required>
+    <button type="submit" class="btn btn-primary">Ask</button>
+  </form>
+  {% if reply %}
+    <div class="answer"><p>{{ reply.text }}</p>
+    {% if llm_text %}<p class="muted"><strong>AI-worded version of the aggregate counts:</strong> {{ llm_text }}</p>{% endif %}
+    <p class="muted">Matched {{ reply.flag_ids|length }} flag(s). Flags are discrepancies for human review, not proof of wrongdoing.</p></div>
+  {% endif %}
+</section>
+{% endif %}
+<section class="card">
+  <h2>Event log</h2>
+  {% if events %}
+  <table class="grid"><thead><tr><th>When</th><th>Type</th><th>Severity</th><th>Module</th><th>Event</th></tr></thead><tbody>
+    {% for e in events %}<tr><td class="nowrap">{{ e.occurred_at }}</td><td>{{ e.kind }}</td>
+      <td><span class="sev sev-{{ e.severity }}">{{ e.severity }}</span></td><td>{{ MODULES.get(e.module, e.module or '-') }}</td><td>{{ e.message }}</td></tr>{% endfor %}
+  </tbody></table>
+  {% else %}<p class="muted">Nothing logged yet.</p>{% endif %}
+</section>
+{% endblock %}

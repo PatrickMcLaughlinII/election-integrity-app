@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} - Election Integrity Audit</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('dashboard') }}">Election Integrity Audit</a>
+  {% if user %}
+  <nav>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('flags_page') }}">All flags</a>
+    {% for k, t in MODULES.items() %}<a href="{{ url_for('module_page', key=k) }}">{{ t }}</a>{% endfor %}
+    {% if is_owner %}<a href="{{ url_for('jarvis_page') }}">Jarvis</a>{% endif %}
+  </nav>
+  <div class="who">
+    <span class="pill {{ 'pill-on' if monitoring else 'pill-off' }}">Monitoring {{ 'ON' if monitoring else 'OFF' }}</span>
+    <span>{{ user.username }} ({{ user.role }})</span>
+    <form method="post" action="{{ url_for('logout') }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="link">Log out</button>
+    </form>
+  </div>
+  {% endif %}
+</header>
+{% if user and not monitoring %}
+<div class="banner banner-off" role="alert"><strong>Monitoring OFF.</strong>
+  Imports and records are still stored, but the detectors are not running and no new flags are generated.
+  Flags shown may be out of date. Jarvis is disabled.</div>
+{% endif %}
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<div class="notice notice-{{ category }}">{{ message }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>
+  <strong>Review tool, not a verdict.</strong> {{ DISCLAIMER }}
+  <span class="muted">v{{ version }} - synthetic sample data only unless you load your own.</span>
+</footer>
+</body>
+</html>

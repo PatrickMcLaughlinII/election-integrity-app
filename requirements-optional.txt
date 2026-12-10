@@ -1,0 +1,2 @@
+# OPTIONAL: only needed if you turn on Jarvis's LLM wording (see README). Not installed by default.
+openai>=1.0,<3

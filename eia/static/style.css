@@ -1,0 +1,44 @@
+:root { --ink:#1b2430; --muted:#667085; --line:#d9dee7; --bg:#f4f6fa; --card:#fff; --brand:#1d4e89; }
+* { box-sizing: border-box; }
+body { margin:0; font:15px/1.5 "Segoe UI", system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+.topbar { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; background:var(--brand); color:#fff; padding:.6rem 1.2rem; }
+.topbar a { color:#fff; text-decoration:none; }
+.brand { font-weight:700; font-size:1.1rem; }
+nav { display:flex; flex-wrap:wrap; gap:.9rem; flex:1; }
+nav a { opacity:.9; } nav a:hover { opacity:1; text-decoration:underline; }
+.who { display:flex; gap:.8rem; align-items:center; font-size:.9rem; }
+main { max-width:1200px; margin:1.2rem auto; padding:0 1rem; }
+h1 { margin:.2rem 0 .8rem; } h2 { margin:.1rem 0 .7rem; font-size:1.1rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:1rem 1.2rem; margin-bottom:1rem; }
+.narrow { max-width:460px; margin:2rem auto; }
+.cols { display:flex; flex-wrap:wrap; gap:1rem; } .cols > .card { flex:1 1 320px; } .grow { flex:2 1 520px !important; }
+table.grid { width:100%; border-collapse:collapse; font-size:.92rem; }
+.grid th, .grid td { text-align:left; padding:.45rem .6rem; border-bottom:1px solid var(--line); vertical-align:top; }
+.grid th { background:#eef2f8; font-weight:600; } .num { text-align:center !important; }
+.nowrap { white-space:nowrap; } .code { font-family:Consolas, monospace; font-size:.82rem; }
+.muted { color:var(--muted); font-size:.9rem; } .ok { color:#18794e; font-weight:600; } .empty { color:var(--muted); }
+.lead { font-size:1.05rem; }
+.sev { display:inline-block; padding:.1rem .55rem; border-radius:999px; font-size:.78rem; font-weight:700; text-transform:uppercase; }
+.sev-critical { background:#7a1020; color:#fff; } .sev-high { background:#d92d20; color:#fff; }
+.sev-medium { background:#f79009; color:#1b2430; } .sev-low { background:#fde68a; color:#1b2430; } .sev-info { background:#d0d5dd; color:#1b2430; }
+.pill { padding:.15rem .6rem; border-radius:999px; font-size:.8rem; font-weight:700; }
+.pill-on { background:#d1fadf; color:#05603a; } .pill-off { background:#fee4e2; color:#912018; }
+.banner-off { background:#912018; color:#fff; padding:.7rem 1.2rem; text-align:center; font-size:1rem; }
+.notice { padding:.6rem .9rem; border-radius:8px; margin-bottom:.8rem; border:1px solid var(--line); background:#fff; }
+.notice-success { background:#ecfdf3; border-color:#abefc6; } .notice-error { background:#fef3f2; border-color:#fecdca; }
+.notice-warning { background:#fffaeb; border-color:#fedf89; }
+.btn { display:inline-block; padding:.45rem .9rem; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); cursor:pointer; font:inherit; text-decoration:none; }
+.btn:hover { background:#eef2f8; } .btn[disabled] { opacity:.6; cursor:not-allowed; }
+.btn-primary { background:var(--brand); color:#fff; border-color:var(--brand); } .btn-primary:hover { background:#163e6e; }
+.btn-danger { background:#b42318; color:#fff; border-color:#b42318; } .btn-danger:hover { background:#912018; }
+.link { background:none; border:none; color:#fff; cursor:pointer; font:inherit; text-decoration:underline; padding:0; }
+form.inline { display:inline; }
+.filters { display:flex; flex-wrap:wrap; gap:.8rem; align-items:end; margin-bottom:1rem; }
+label { display:flex; flex-direction:column; gap:.2rem; font-size:.88rem; color:#344054; }
+input, select { font:inherit; padding:.4rem .5rem; border:1px solid #b9c0cc; border-radius:6px; background:#fff; }
+.formgrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:.7rem; align-items:end; }
+.formgrid .wide { grid-column:1 / -1; } .check { flex-direction:row; align-items:center; gap:.5rem; }
+.upload { display:flex; gap:.8rem; align-items:end; margin:.4rem 0; }
+.ask { display:flex; gap:.6rem; } .ask input { flex:1; }
+.answer { margin-top:1rem; padding:.8rem 1rem; background:#f0f5ff; border-left:4px solid var(--brand); border-radius:6px; }
+footer { max-width:1200px; margin:1rem auto 2rem; padding:.8rem 1rem; color:#475467; font-size:.85rem; border-top:1px solid var(--line); }

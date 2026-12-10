@@ -1,0 +1,2 @@
+# Keep shell scripts LF so the Docker image builds even when cloned on Windows.
+*.sh text eol=lf

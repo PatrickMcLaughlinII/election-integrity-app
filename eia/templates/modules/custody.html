@@ -1,0 +1,36 @@
+<section class="card">
+  <h2>Hash-chain status</h2>
+  {% if problems %}
+    <div class="notice notice-error"><strong>The log does not verify.</strong><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>
+  {% else %}
+    <p class="ok">Intact: all {{ extra.total_events }} entries verify (each stores the SHA-256 of the one before it).</p>
+  {% endif %}
+</section>
+{% if is_owner %}
+<section class="card"><h2>Record a custody transfer</h2>
+  <p class="muted">Incomplete paperwork is still recorded - it will be flagged. Entries cannot be edited or deleted.</p>
+  <form method="post" action="{{ url_for('custody_add') }}" class="formgrid">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Container / batch ID <input name="container_id" required maxlength="100"></label>
+    <label>Released by (from) <input name="from_party" required maxlength="200"></label>
+    <label>Received by (to) <input name="to_party" required maxlength="200"></label>
+    <label>Transfer time <input type="datetime-local" name="event_time" required></label>
+    <label>Location <input name="location" required maxlength="200"></label>
+    <label>Seal number (as released) <input name="seal_number" maxlength="100"></label>
+    <label>Seal number (as received) <input name="received_seal_number" maxlength="100"></label>
+    <label>Releaser signature <input name="releaser_signature" maxlength="200"></label>
+    <label>Receiver signature <input name="receiver_signature" maxlength="200"></label>
+    <label>Witness name(s) <input name="witness_names" maxlength="500"></label>
+    <label>Ballot count (optional) <input type="number" name="container_count" min="0"></label>
+    <label class="check"><input type="checkbox" name="seal_replaced" value="1"> Seal was replaced</label>
+    <label class="wide">Notes <input name="notes" maxlength="2000"></label>
+    <button type="submit" class="btn btn-primary">Append to log</button>
+  </form>
+</section>
+{% endif %}
+<section class="card"><h2>Latest entries (newest first, {{ extra.events|length }} shown)</h2>
+<table class="grid"><thead><tr><th>#</th><th>Container</th><th>From &rarr; To</th><th>Time</th><th>Seal out / in</th><th>Signed</th><th>Count</th><th>Entry hash</th></tr></thead><tbody>
+{% for e in extra.events %}<tr><td>{{ e.seq }}</td><td>{{ e.container_id }}</td><td>{{ e.from_party }} &rarr; {{ e.to_party }}</td><td class="nowrap">{{ e.event_time }}</td>
+<td>{{ e.seal_number or '-' }} / {{ e.received_seal_number or '-' }}</td><td>{{ 'yes' if e.releaser_signature and e.receiver_signature else 'NO' }}</td>
+<td>{{ e.container_count if e.container_count is not none else '-' }}</td><td class="code">{{ e.entry_hash[:12] }}...</td></tr>{% endfor %}
+</tbody></table></section>

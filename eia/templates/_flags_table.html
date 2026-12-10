@@ -1,0 +1,18 @@
+{% if rows %}
+<table class="grid">
+  <thead><tr><th>Severity</th><th>Module</th><th>Flag</th><th>Details (for human review)</th><th>Ref</th></tr></thead>
+  <tbody>
+  {% for f in rows %}
+    <tr>
+      <td><span class="sev sev-{{ f.severity }}">{{ f.severity }}</span></td>
+      <td>{{ MODULES[f.module] }}</td>
+      <td><strong>{{ f.title }}</strong><br><span class="muted code">{{ f.code }}</span></td>
+      <td>{{ f.detail }}</td>
+      <td class="nowrap">{{ f.entity_id }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No flags match.{% if not monitoring %} Monitoring is OFF, so no new flags are being generated.{% endif %}</p>
+{% endif %}

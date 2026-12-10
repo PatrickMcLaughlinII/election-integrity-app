@@ -1,0 +1,17 @@
+<section class="card switch">
+  <h2>Monitoring switch</h2>
+  <p>
+    State: <span class="pill {{ 'pill-on' if monitoring else 'pill-off' }}">{{ 'ON' if monitoring else 'OFF' }}</span>
+    <span class="muted">When OFF, imports and records are still stored, but detectors (and Jarvis) do not run and no flags are generated.</span>
+  </p>
+  {% if is_owner %}
+  <form method="post" action="{{ url_for('monitoring_toggle') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="enabled" value="{{ '0' if monitoring else '1' }}">
+    <button type="submit" class="btn {{ 'btn-danger' if monitoring else 'btn-primary' }}">
+      {{ 'Turn monitoring OFF' if monitoring else 'Turn monitoring ON' }}</button>
+  </form>
+  {% else %}
+  <p><button type="button" class="btn" disabled>Only the owner can change this</button></p>
+  {% endif %}
+</section>

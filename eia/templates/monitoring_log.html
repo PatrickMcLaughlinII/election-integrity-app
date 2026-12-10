@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Monitoring log{% endblock %}
+{% block content %}
+<h1>Monitoring switch log</h1>
+<p class="muted">Every change to the monitoring switch: who, when. This log is append-only.</p>
+<section class="card">
+{% if history %}
+<table class="grid"><thead><tr><th>#</th><th>When</th><th>Who</th><th>Change</th><th>From address</th></tr></thead><tbody>
+{% for h in history %}<tr><td>{{ h.id }}</td><td>{{ h.changed_at }}</td><td>{{ h.username }}</td>
+<td>{{ 'ON' if h.old_value else 'OFF' }} &rarr; {{ 'ON' if h.new_value else 'OFF' }}</td><td>{{ h.remote_addr }}</td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p class="muted">No changes yet.</p>{% endif %}
+</section>
+{% endblock %}

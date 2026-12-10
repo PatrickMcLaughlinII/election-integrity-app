@@ -1,0 +1,37 @@
+{
+  "_comment": "Edit freely. 'due' is a local 24-hour time (HH:MM) on election day. Item ids must be unique.",
+  "checklists": [
+    {
+      "id": "opening",
+      "title": "Opening (before polls open)",
+      "items": [
+        {"id": "open-01", "text": "Post the official notices and the voting-hours sign", "due": "06:30", "required": true},
+        {"id": "open-02", "text": "Verify the ballot-box seal numbers match the seal log, with a second worker", "due": "06:30", "required": true},
+        {"id": "open-03", "text": "Print and sign the zero-count tape from each tabulator", "due": "06:45", "required": true},
+        {"id": "open-04", "text": "Confirm the poll book / check-in system is working", "due": "06:45", "required": true},
+        {"id": "open-05", "text": "Set up voting booths so screens cannot be seen by others", "due": "06:50", "required": true},
+        {"id": "open-06", "text": "Record the names of all workers present", "due": "06:55", "required": false}
+      ]
+    },
+    {
+      "id": "during",
+      "title": "During the day",
+      "items": [
+        {"id": "day-01", "text": "Midday: compare the check-in count with the ballot-counter number and record both", "due": "12:00", "required": true},
+        {"id": "day-02", "text": "Afternoon: compare the check-in count with the ballot-counter number and record both", "due": "16:00", "required": true},
+        {"id": "day-03", "text": "Log any observer arrivals, departures or access problems", "due": "17:00", "required": false}
+      ]
+    },
+    {
+      "id": "closing",
+      "title": "Closing (after polls close)",
+      "items": [
+        {"id": "close-01", "text": "Print and sign the closing results tape", "due": "19:45", "required": true},
+        {"id": "close-02", "text": "Reconcile: voters checked in = ballots cast; record any difference", "due": "20:00", "required": true},
+        {"id": "close-03", "text": "Seal ballot containers and record every seal number with a witness", "due": "20:15", "required": true},
+        {"id": "close-04", "text": "Complete the custody transfer form with signatures from both parties", "due": "20:30", "required": true},
+        {"id": "close-05", "text": "Return all supplies and sign the closing report", "due": "20:45", "required": false}
+      ]
+    }
+  ]
+}

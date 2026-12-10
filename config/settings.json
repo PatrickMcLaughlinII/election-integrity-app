@@ -1,0 +1,14 @@
+{
+  "election_date": "2026-11-03",
+  "min_voting_age": 18,
+  "max_plausible_age": 110,
+  "max_voters_per_address": 6,
+  "inactive_statuses": ["inactive", "cancelled", "canceled", "purged", "deceased"],
+  "max_custody_gap_hours": 6,
+  "rescan_gap_minutes": 120,
+  "checklist_grace_minutes": 10,
+  "min_unobserved_minutes": 15,
+  "high_unobserved_minutes": 60,
+  "monitoring_enabled": true,
+  "backup_keep": 14
+}

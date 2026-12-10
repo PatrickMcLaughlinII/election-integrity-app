@@ -1,0 +1,18 @@
+# Optional: docker compose up -d --build
+# The app is published on this computer only (127.0.0.1). Do not expose it to the internet
+# without a TLS reverse proxy - see docs/DEPLOYMENT.md.
+services:
+  eia:
+    build: .
+    image: election-integrity-audit:1.0.0
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      # Set a strong owner password here or in a local .env file (which is git-ignored).
+      EIA_OWNER_PASSWORD: "${EIA_OWNER_PASSWORD:-}"
+      EIA_LOAD_SAMPLE: "${EIA_LOAD_SAMPLE:-0}"
+    volumes:
+      - eia-data:/data
+    restart: unless-stopped
+volumes:
+  eia-data:

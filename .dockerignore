@@ -1,0 +1,10 @@
+.venv/
+.git/
+instance/
+backups/
+logs/
+exports/
+owner-password.txt
+__pycache__/
+.pytest_cache/
+*.sqlite3*

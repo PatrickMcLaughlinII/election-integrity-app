@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="cols">
+  <section class="card grow">
+    <h2>Flags by module and severity <span class="muted">({{ total }} total)</span></h2>
+    <table class="grid">
+      <thead><tr><th>Module</th>{% for s in SEVERITIES %}<th><span class="sev sev-{{ s }}">{{ s }}</span></th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for key, counts in matrix.items() %}
+        <tr><td><a href="{{ url_for('module_page', key=key) }}">{{ MODULES[key] }}</a></td>
+          {% for s in SEVERITIES %}<td class="num">{% if counts[s] %}<a href="{{ url_for('flags_page', module=key, severity=s) }}">{{ counts[s] }}</a>{% else %}<span class="muted">0</span>{% endif %}</td>{% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p>
+      <a class="btn" href="{{ url_for('flags_page') }}">View all flags</a>
+      <a class="btn" href="{{ url_for('flags_csv') }}">Download CSV</a>
+      {% if is_owner %}
+      <form method="post" action="{{ url_for('run_audits_route') }}" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn">Re-run audits</button>
+      </form>
+      {% endif %}
+    </p>
+  </section>
+  {% include "_switch.html" %}
+</div>
+
+{% if chain %}
+<div class="notice notice-error"><strong>Custody log integrity problem:</strong> the hash chain does not verify ({{ chain|length }} issue(s)). See the Chain of Custody page.</div>
+{% endif %}
+
+<section class="card">
+  <h2>Most severe flags</h2>
+  {% with rows = top %}{% include "_flags_table.html" %}{% endwith %}
+</section>
+
+<section class="card">
+  <h2>Recent monitoring-switch changes</h2>
+  {% if history %}
+  <table class="grid"><thead><tr><th>When</th><th>Who</th><th>Change</th></tr></thead><tbody>
+    {% for h in history %}<tr><td>{{ h.changed_at }}</td><td>{{ h.username }}</td><td>{{ 'ON' if h.old_value else 'OFF' }} &rarr; {{ 'ON' if h.new_value else 'OFF' }}</td></tr>{% endfor %}
+  </tbody></table>
+  <p><a href="{{ url_for('monitoring_log_page') }}">Full log</a></p>
+  {% else %}<p class="muted">The switch has never been changed.</p>{% endif %}
+</section>
+{% endblock %}

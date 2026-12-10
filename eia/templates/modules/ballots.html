@@ -1,0 +1,5 @@
+<section class="card"><h2>Batches: manifest vs tabulation</h2>
+{% if extra.batches %}
+<table class="grid"><thead><tr><th>Batch</th><th>Expected</th><th>Tabulated rows</th><th>Distinct ballot IDs</th><th>Scan sessions</th></tr></thead><tbody>
+{% for b in extra.batches %}<tr><td>{{ b.batch_id }}</td><td>{{ b.expected if b.expected is not none else '-' }}</td><td>{{ b.rows }}</td><td>{{ b.distinct }}</td><td>{{ b.sessions }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="muted">No ballots or manifest imported yet.</p>{% endif %}</section>

@@ -1,0 +1,35 @@
+{% if is_owner %}
+<div class="cols">
+<section class="card grow"><h2>Record an observer event</h2>
+<form method="post" action="{{ url_for('observers_add') }}" class="formgrid">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Time <input type="datetime-local" name="event_time" required></label>
+  <label>Observer name <input name="observer_name" required maxlength="200"></label>
+  <label>Affiliation <input name="affiliation" maxlength="200"></label>
+  <label>Location <input name="location" required maxlength="200"></label>
+  <label>What happened <select name="event_type" required>{% for k, t in extra.types.items() %}<option value="{{ k }}">{{ t }}</option>{% endfor %}</select></label>
+  <label>Stated reason (if denied/restricted) <input name="stated_reason" maxlength="1000"></label>
+  <label>Official who made the call <input name="official_name" maxlength="200"></label>
+  <label>Witness <input name="witness_name" maxlength="200"></label>
+  <label class="wide">Notes <input name="notes" maxlength="2000"></label>
+  <button type="submit" class="btn btn-primary">Append to log</button>
+</form></section>
+<section class="card"><h2>Define a count session</h2>
+<form method="post" action="{{ url_for('observers_session_add') }}" class="formgrid">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Location <input name="location" required maxlength="200"></label>
+  <label>Count starts <input type="datetime-local" name="start_time" required></label>
+  <label>Count ends <input type="datetime-local" name="end_time" required></label>
+  <label>Description <input name="description" maxlength="500"></label>
+  <button type="submit" class="btn btn-primary">Save</button>
+</form></section>
+</div>
+{% endif %}
+<section class="card"><h2>Count sessions</h2>
+{% if extra.sessions %}<table class="grid"><thead><tr><th>Location</th><th>From</th><th>To</th><th>Description</th></tr></thead><tbody>
+{% for s in extra.sessions %}<tr><td>{{ s.location }}</td><td>{{ s.start_time }}</td><td>{{ s.end_time }}</td><td>{{ s.description }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="muted">None defined. Without count sessions, "no observer present" checks cannot run.</p>{% endif %}</section>
+<section class="card"><h2>Observer log (newest first)</h2>
+<table class="grid"><thead><tr><th>Time</th><th>Observer</th><th>Location</th><th>Event</th><th>Reason</th><th>Official</th><th>Witness</th></tr></thead><tbody>
+{% for e in extra.events %}<tr><td class="nowrap">{{ e.event_time }}</td><td>{{ e.observer_name }}</td><td>{{ e.location }}</td><td>{{ extra.types[e.event_type] }}</td><td>{{ e.stated_reason }}</td><td>{{ e.official_name }}</td><td>{{ e.witness_name }}</td></tr>{% endfor %}
+</tbody></table></section>

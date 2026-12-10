@@ -1,0 +1,6 @@
+event_time,observer_name,affiliation,location,event_type,stated_reason,official_name,witness_name,notes
+2026-11-03T20:00:00,Observer Sample Alice,Sample Party A,Central Count Room,arrival,,,,
+2026-11-03T21:00:00,Observer Sample Alice,Sample Party A,Central Count Room,departure,,,,
+2026-11-03T22:00:00,Observer Sample Dana,Sample Party B,Central Count Room,access_denied,room at capacity,Official Sample Lee,,
+2026-11-03T22:15:00,Observer Sample Bob,Sample Party A,Central Count Room,arrival,,,,never recorded leaving
+2026-11-03T22:30:00,Observer Sample Dana,Sample Party B,Central Count Room,restricted_distance,"kept behind tape, 30 ft from tables",Official Sample Lee,Clerk Sample Ray,
