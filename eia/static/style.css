@@ -42,3 +42,8 @@ input, select { font:inherit; padding:.4rem .5rem; border:1px solid #b9c0cc; bor
 .ask { display:flex; gap:.6rem; } .ask input { flex:1; }
 .answer { margin-top:1rem; padding:.8rem 1rem; background:#f0f5ff; border-left:4px solid var(--brand); border-radius:6px; }
 footer { max-width:1200px; margin:1rem auto 2rem; padding:.8rem 1rem; color:#475467; font-size:.85rem; border-top:1px solid var(--line); }
+
+.pw-row { display:flex; align-items:center; gap:.6rem; margin:.2rem 0 .7rem; }
+.pw-row input[type=password], .pw-row input[type=text] { flex:1; }
+.show-pw { display:flex; align-items:center; gap:.25rem; font-size:.85rem; white-space:nowrap; margin:0; }
+.notice-info { background:#eff8ff; border-color:#b2ddff; }

@@ -161,3 +161,18 @@ def test_login_from_the_hint_link_lands_on_the_change_password_form(app):
     token = token_from(client, "/login?next=/account/password")
     r = client.post("/login?next=/account/password", data={"username": "owner", "password": OWNER_PW, "csrf_token": token})
     assert r.status_code == 302 and r.headers["Location"].endswith("/account/password")
+
+
+def test_change_password_form_discourages_browser_autofill_and_has_paste_hint(app):
+    client = app.test_client()
+    login(client, "owner", OWNER_PW)
+    html = client.get("/account/password").get_data(as_text=True)
+    assert '<form method="post" autocomplete="off">' in html
+    for field in ("current_password", "new_password", "confirm_password"):
+        tag = html.split(f'name="{field}"')[1].split(">")[0]
+        assert 'autocomplete="new-password"' in tag
+        assert "readonly" in tag and "data-unlock" in tag
+    assert "Your current password is on your clipboard. Click the box and press Ctrl+V." in html
+    assert html.count('type="checkbox" data-show=') == 3
+    assert "change_password.js" in html
+    assert client.get("/static/change_password.js").status_code == 200
