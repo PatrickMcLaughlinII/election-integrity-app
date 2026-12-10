@@ -22,7 +22,9 @@ def _hash(conn, username):
 
 def test_link_and_login_hint_are_visible(app):
     anon = app.test_client()
-    assert b"use <strong>Change password</strong> in the top bar" in anon.get("/login").data
+    login_page = anon.get("/login").data
+    assert b"use <strong>Change password</strong> in the top bar" in login_page
+    assert b'<a href="/account/password">click here to log in and go straight to Change password</a>' in login_page
     assert b"Change password" not in anon.get("/login").data.split(b"<main>")[0]   # not in the header when logged out
     client = app.test_client()
     login(client, "viewer", VIEWER_PW)
@@ -150,3 +152,12 @@ def test_copy_text_never_raises_off_windows(monkeypatch):
     from eia import clipboard
     monkeypatch.setattr(clipboard.sys, "platform", "linux")
     assert clipboard.copy_text("x") is False
+
+
+def test_login_from_the_hint_link_lands_on_the_change_password_form(app):
+    client = app.test_client()
+    r = client.get("/account/password")
+    assert r.status_code == 302 and r.headers["Location"].endswith("/login?next=/account/password")
+    token = token_from(client, "/login?next=/account/password")
+    r = client.post("/login?next=/account/password", data={"username": "owner", "password": OWNER_PW, "csrf_token": token})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/account/password")
