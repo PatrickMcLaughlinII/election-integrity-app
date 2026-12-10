@@ -72,11 +72,31 @@ def test_mismatch_is_rejected(app, sample_conn, cfg):
     assert not cfg.owner_password_file.exists()
 
 
-def test_too_short_is_rejected(app, sample_conn):
+def test_short_passwords_are_accepted_four_digits_and_mixed(app, sample_conn):
     client = app.test_client()
     login(client, "owner", OWNER_PW)
-    r = _post(client, OWNER_PW, "short", "short", token_from(client, "/account/password"))
-    assert r.status_code == 400 and b"at least 8 characters" in r.data
+    current = OWNER_PW
+    for new_pw in ("4821", "a3$x", "x"):
+        r = _post(client, current, new_pw, new_pw, token_from(client, "/account/password"))
+        assert r.status_code == 302, new_pw
+        assert check_password_hash(_hash(sample_conn, "owner"), new_pw)
+        current = new_pw
+
+
+def test_long_password_with_spaces_and_symbols_is_accepted(app, sample_conn):
+    client = app.test_client()
+    login(client, "owner", OWNER_PW)
+    new_pw = "a long pass phrase with spaces & symbols! #1"
+    r = _post(client, OWNER_PW, new_pw, new_pw, token_from(client, "/account/password"))
+    assert r.status_code == 302
+    assert check_password_hash(_hash(sample_conn, "owner"), new_pw)
+
+
+def test_empty_new_password_is_rejected(app, sample_conn):
+    client = app.test_client()
+    login(client, "owner", OWNER_PW)
+    r = _post(client, OWNER_PW, "", "", token_from(client, "/account/password"))
+    assert r.status_code == 400 and b"Please type a new password" in r.data
     assert check_password_hash(_hash(sample_conn, "owner"), OWNER_PW)
 
 

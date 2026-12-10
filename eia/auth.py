@@ -25,8 +25,6 @@ ROLES = ("owner", "viewer")
 MIN_PASSWORD_LENGTH = 10
 _USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,40}$")
 MONITORING_KEY = "monitoring_enabled"
-#: minimum length for a password chosen through the self-service "Change password" page
-SELF_SERVICE_MIN_PASSWORD_LENGTH = 8
 
 # A pre-computed hash used so a login for an unknown user takes about as long as a
 # real one (prevents guessing which usernames exist by timing).
@@ -119,7 +117,7 @@ def change_own_password(conn: sqlite3.Connection, user_id: int, current_password
     """Change the password of the logged-in user. Returns the updated user row.
 
     Raises ValidationError (friendly message) when the current password is wrong, the new
-    passwords differ, the new one is too short, or it is the same as the current one.
+    passwords differ, or the new one is empty. There is no length or character rule.
     The password itself is never logged.
     """
     row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
@@ -131,10 +129,6 @@ def change_own_password(conn: sqlite3.Connection, user_id: int, current_password
         raise ValidationError("Please type a new password.")
     if new_password != (confirm_password or ""):
         raise ValidationError("The new password and its confirmation do not match.")
-    if len(new_password) < SELF_SERVICE_MIN_PASSWORD_LENGTH:
-        raise ValidationError(f"The new password must be at least {SELF_SERVICE_MIN_PASSWORD_LENGTH} characters.")
-    if new_password == current_password:
-        raise ValidationError("The new password must be different from your current password.")
     with transaction(conn):
         conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (generate_password_hash(new_password), user_id))
     return conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()

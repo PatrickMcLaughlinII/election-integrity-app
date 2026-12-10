@@ -51,8 +51,8 @@ if len(owners) != 1:
 owner_id, username = owners[0]
 if mode == "update":
     pw = os.environ.get("EIA_NEW_PW", "")
-    if len(pw) < 8:
-        print("TOO_SHORT")
+    if pw == "":
+        print("EMPTY")
         sys.exit(3)
     con.execute("UPDATE users SET password_hash = ? WHERE id = ?", (generate_password_hash(pw), owner_id))
     con.commit()
@@ -80,8 +80,8 @@ if ($FindOnly) {
 Write-Host "Change the password for the owner account: $ownerName" -ForegroundColor Cyan
 
 while ($true) {
-    $p1 = Read-Plain "New password (at least 8 characters)"
-    if ($p1.Length -lt 8) { Write-Host "Too short, try again." -ForegroundColor Yellow; continue }
+    $p1 = Read-Plain "New password"
+    if ($p1.Length -eq 0) { Write-Host "Empty, try again." -ForegroundColor Yellow; continue }
     $p2 = Read-Plain "Type it again to confirm"
     if ($p1 -ne $p2) { Write-Host "They didn't match, try again." -ForegroundColor Yellow; continue }
     break

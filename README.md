@@ -68,7 +68,7 @@ Dates: `YYYY-MM-DD` or `MM/DD/YYYY`; times are **local** like `2026-11-03 20:15`
 ## Change your password
 
 * **In the app (recommended).** Log in, then click **Change password** in the top bar (every logged-in page has it). The login page shows the same hint.
-  * Fill in your current password, the new password, and the new password again. The new password must be at least 8 characters and the two new entries must match.
+  * Fill in your current password, the new password, and the new password again. There is no length or character rule for the new password (4 digits is fine); it just must not be empty, and the two new entries must match.
   * You stay logged in afterwards and see a success message.
   * If you are the **owner**, the app also rewrites `owner-password.txt` in the app folder as `Username: <your username>` and `Password: <new password>` (Windows line endings). Viewers changing their own password never touch that file.
   * The password is never written to the logs; the log only records who changed it.

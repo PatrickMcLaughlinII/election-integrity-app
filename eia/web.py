@@ -423,8 +423,7 @@ def create_app(cfg: AppConfig | None = None) -> Flask:
                 updated = auth.change_own_password(db(), user["id"], current, new, confirm)
             except ValidationError as exc:
                 log.info("Password change rejected for %s: %s", user["username"], exc)  # message has no password
-                return render_template("change_password.html", error=str(exc),
-                                       min_length=auth.SELF_SERVICE_MIN_PASSWORD_LENGTH), 400
+                return render_template("change_password.html", error=str(exc)), 400
             log.info("Password changed by %s (%s)", updated["username"], updated["role"])
             message = "Your password was changed. You are still logged in."
             if updated["role"] == "owner":
@@ -443,8 +442,7 @@ def create_app(cfg: AppConfig | None = None) -> Flask:
                     message += " It could not be copied to the clipboard automatically."
             flash(message, "success")
             return redirect(url_for("change_password"))
-        return render_template("change_password.html", error=error,
-                               min_length=auth.SELF_SERVICE_MIN_PASSWORD_LENGTH)
+        return render_template("change_password.html", error=error)
 
     # ------------------------------------------------------------------ Jarvis
     @app.route("/jarvis", methods=["GET", "POST"])
