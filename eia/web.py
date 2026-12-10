@@ -409,6 +409,38 @@ def create_app(cfg: AppConfig | None = None) -> Flask:
             db(), cfg, precinct_id=f.get("precinct_id", ""), item_id=f.get("item_id", ""),
             worker_name=f.get("worker_name", ""), completed_at=f.get("completed_at", ""), notes=f.get("notes", "")))
 
+    # ------------------------------------------------------- change password
+    @app.route("/account/password", methods=["GET", "POST"])
+    def change_password():
+        """Any logged-in user can change their OWN password. CSRF is checked by gatekeeper."""
+        user = current_user()
+        error = None
+        if request.method == "POST":
+            current = request.form.get("current_password", "")
+            new = request.form.get("new_password", "")
+            confirm = request.form.get("confirm_password", "")
+            try:
+                updated = auth.change_own_password(db(), user["id"], current, new, confirm)
+            except ValidationError as exc:
+                log.info("Password change rejected for %s: %s", user["username"], exc)  # message has no password
+                return render_template("change_password.html", error=str(exc),
+                                       min_length=auth.SELF_SERVICE_MIN_PASSWORD_LENGTH), 400
+            log.info("Password changed by %s (%s)", updated["username"], updated["role"])
+            message = "Your password was changed. You are still logged in."
+            if updated["role"] == "owner":
+                try:
+                    auth.write_owner_password_file(cfg.owner_password_file, updated["username"], new)
+                    message += f" {cfg.owner_password_file.name} was updated too."
+                except OSError as exc:
+                    log.warning("Password changed but %s could not be rewritten: %s",
+                                cfg.owner_password_file.name, exc.__class__.__name__)
+                    message += (f" Note: {cfg.owner_password_file.name} could not be updated, so it still shows the "
+                                "old password.")
+            flash(message, "success")
+            return redirect(url_for("change_password"))
+        return render_template("change_password.html", error=error,
+                               min_length=auth.SELF_SERVICE_MIN_PASSWORD_LENGTH)
+
     # ------------------------------------------------------------------ Jarvis
     @app.route("/jarvis", methods=["GET", "POST"])
     @owner_required

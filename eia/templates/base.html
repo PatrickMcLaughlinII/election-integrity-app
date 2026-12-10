@@ -19,6 +19,7 @@
   <div class="who">
     <span class="pill {{ 'pill-on' if monitoring else 'pill-off' }}">Monitoring {{ 'ON' if monitoring else 'OFF' }}</span>
     <span>{{ user.username }} ({{ user.role }})</span>
+    <a href="{{ url_for('change_password') }}">Change password</a>
     <form method="post" action="{{ url_for('logout') }}" class="inline">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button type="submit" class="link">Log out</button>

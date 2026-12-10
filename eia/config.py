@@ -82,6 +82,8 @@ class AppConfig:
     checklists_path: Path
     backup_dir: Path = BASE_DIR / "backups"
     log_dir: Path = BASE_DIR / "logs"
+    #: where the owner's login is mirrored (git-ignored). Rewritten when the owner changes their password.
+    owner_password_file: Path = BASE_DIR / "owner-password.txt"
     settings: Settings = field(default_factory=Settings)
 
     @classmethod
@@ -99,5 +101,6 @@ class AppConfig:
             checklists_path=Path(os.environ.get("EIA_CHECKLISTS", BASE_DIR / "config" / "checklists.json")),
             backup_dir=Path(os.environ.get("EIA_BACKUP_DIR", BASE_DIR / "backups")),
             log_dir=Path(os.environ.get("EIA_LOG_DIR", BASE_DIR / "logs")),
+            owner_password_file=Path(os.environ.get("EIA_OWNER_PASSWORD_FILE", BASE_DIR / "owner-password.txt")),
             settings=settings,
         )

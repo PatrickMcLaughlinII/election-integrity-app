@@ -65,6 +65,16 @@ Dates: `YYYY-MM-DD` or `MM/DD/YYYY`; times are **local** like `2026-11-03 20:15`
 * **Where it lives:** state in the database (`app_settings`), default from `config/settings.json` (`"monitoring_enabled"`). Every flip is saved to `monitoring_log` (who, when, old → new, address) and shown on the dashboard and at `/monitoring/log`.
 * **Security:** the toggle is `POST /monitoring/toggle` with a CSRF token; non-owners receive **HTTP 403**; the check is repeated inside `auth.set_monitoring()`.
 
+## Change your password
+
+* **In the app (recommended).** Log in, then click **Change password** in the top bar (every logged-in page has it). The login page shows the same hint.
+  * Fill in your current password, the new password, and the new password again. The new password must be at least 8 characters and the two new entries must match.
+  * You stay logged in afterwards and see a success message.
+  * If you are the **owner**, the app also rewrites `owner-password.txt` in the app folder as `Username: <your username>` and `Password: <new password>` (Windows line endings). Viewers changing their own password never touch that file.
+  * The password is never written to the logs; the log only records who changed it.
+* **Offline fallback: `change-password.ps1`.** Use it if you forgot the current password. Run `powershell -ExecutionPolicy Bypass -File .\change-password.ps1`. It asks for the new password twice (hidden), updates the account whose **role is owner** (so it works even if the owner was renamed), and rewrites `owner-password.txt`. It also copies the new password to the clipboard and opens the file in Notepad.
+* `owner-password.txt` is in `.gitignore`. Do not commit it or share it.
+
 ## Jarvis (owner only)
 
 Open **Jarvis** in the menu. It shows a plain-English overview, an **event log** (imports, new alerts - each flag announced once) and an **Ask** box: try *"what's wrong in precinct 2?"*, *"summary of today"*, *"anything critical?"*, *"how are the observers doing?"*.

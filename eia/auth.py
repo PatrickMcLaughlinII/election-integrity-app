@@ -9,8 +9,10 @@ Passwords are stored only as salted hashes (werkzeug.security, which ships with 
 """
 from __future__ import annotations
 
+import os
 import re
 import sqlite3
+from pathlib import Path
 from datetime import datetime
 
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -23,6 +25,8 @@ ROLES = ("owner", "viewer")
 MIN_PASSWORD_LENGTH = 10
 _USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,40}$")
 MONITORING_KEY = "monitoring_enabled"
+#: minimum length for a password chosen through the self-service "Change password" page
+SELF_SERVICE_MIN_PASSWORD_LENGTH = 8
 
 # A pre-computed hash used so a login for an unknown user takes about as long as a
 # real one (prevents guessing which usernames exist by timing).
@@ -105,3 +109,46 @@ def set_monitoring(conn: sqlite3.Connection, cfg: AppConfig, enabled: bool, user
 def monitoring_history(conn: sqlite3.Connection, limit: int = 100) -> list[sqlite3.Row]:
     """Most recent flips first."""
     return conn.execute("SELECT * FROM monitoring_log ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+
+
+# --------------------------------------------------------------------------
+# Self-service password change
+# --------------------------------------------------------------------------
+def change_own_password(conn: sqlite3.Connection, user_id: int, current_password: str,
+                        new_password: str, confirm_password: str) -> sqlite3.Row:
+    """Change the password of the logged-in user. Returns the updated user row.
+
+    Raises ValidationError (friendly message) when the current password is wrong, the new
+    passwords differ, the new one is too short, or it is the same as the current one.
+    The password itself is never logged.
+    """
+    row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+    if row is None:
+        raise ValidationError("Your account could not be found. Please log in again.")
+    if not check_password_hash(row["password_hash"], current_password or ""):
+        raise ValidationError("Your current password is not correct.")
+    if not new_password:
+        raise ValidationError("Please type a new password.")
+    if new_password != (confirm_password or ""):
+        raise ValidationError("The new password and its confirmation do not match.")
+    if len(new_password) < SELF_SERVICE_MIN_PASSWORD_LENGTH:
+        raise ValidationError(f"The new password must be at least {SELF_SERVICE_MIN_PASSWORD_LENGTH} characters.")
+    if new_password == current_password:
+        raise ValidationError("The new password must be different from your current password.")
+    with transaction(conn):
+        conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (generate_password_hash(new_password), user_id))
+    return conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
+
+
+def write_owner_password_file(path: Path, username: str, password: str) -> None:
+    """Rewrite the git-ignored owner-password.txt as two CRLF lines: 'Username: ...' / 'Password: ...'.
+
+    Written to a temporary file and swapped in, so a crash cannot leave a half-written file.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8", newline="\r\n") as fh:
+        fh.write(f"Username: {username}\n")
+        fh.write(f"Password: {password}\n")
+    os.replace(tmp, path)
